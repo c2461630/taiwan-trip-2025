@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>台灣親子環島之旅 🚗</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Noto Sans TC', sans-serif; background-color: #f3f4f6; }
+        .card-shadow { box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); }
+        .nav-active { color: #3b82f6; font-weight: bold; }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body x-data="travelApp()">
+
+    <header class="bg-white sticky top-0 z-50 shadow-sm px-4 py-3 flex justify-between items-center">
+        <div>
+            <h1 class="text-lg font-bold text-gray-800">台灣親子環島 🚗</h1>
+            <p class="text-xs text-gray-500">12/10 - 12/14 (5天4夜)</p>
+        </div>
+        <div class="text-sm font-bold text-blue-600 bg-blue-50 px-3 py-1 rounded-full">
+            Family Trip
+        </div>
+    </header>
+
+    <main class="pb-24 px-4 pt-4 max-w-md mx-auto">
+        
+        <div x-show="currentTab === 'schedule'" x-transition.opacity>
+            
+            <div class="flex overflow-x-auto space-x-3 pb-4 hide-scrollbar mb-2">
+                <template x-for="(day, index) in itinerary" :key="index">
+                    <button @click="currentDayIndex = index" 
+                        :class="currentDayIndex === index ? 'bg-blue-600 text-white shadow-md' : 'bg-white text-gray-600 border border-gray-200'"
+                        class="flex-shrink-0 px-4 py-2 rounded-xl text-sm transition-all duration-200 flex flex-col items-center min-w-[80px]">
+                        <span class="text-xs opacity-80" x-text="day.date"></span>
+                        <span class="font-bold" x-text="'Day ' + (index + 1)"></span>
+                    </button>
+                </template>
+            </div>
+
+            <div class="bg-gradient-to-r from-blue-400 to-blue-500 rounded-2xl p-4 text-white mb-6 shadow-lg flex justify-between items-center">
+                <div>
+                    <p class="text-sm opacity-90" x-text="itinerary[currentDayIndex].location"></p>
+                    <h2 class="text-2xl font-bold flex items-center gap-2">
+                        <span x-text="itinerary[currentDayIndex].temp"></span>
+                        <span class="text-base font-normal" x-text="itinerary[currentDayIndex].weather"></span>
+                    </h2>
+                </div>
+                <div class="text-4xl">🌤️</div>
+            </div>
+
+            <div class="space-y-4">
+                <template x-for="item in itinerary[currentDayIndex].activities">
+                    <div class="bg-white rounded-xl p-4 card-shadow border-l-4" :class="getTypeColor(item.type)">
+                        <div class="flex justify-between items-start mb-2">
+                            <span class="text-xs font-bold px-2 py-0.5 rounded bg-gray-100 text-gray-600" x-text="item.time"></span>
+                            <div class="flex gap-1">
+                                <template x-for="tag in item.tags">
+                                    <span class="text-[10px] px-1.5 py-0.5 rounded text-white" 
+                                          :class="tag === '必吃' ? 'bg-red-400' : (tag === '親子' ? 'bg-orange-400' : 'bg-gray-400')"
+                                          x-text="tag"></span>
+                                </template>
+                            </div>
+                        </div>
+                        <h3 class="text-lg font-bold text-gray-800 mb-1" x-text="item.title"></h3>
+                        <p class="text-sm text-gray-500 mb-3 leading-relaxed" x-text="item.desc"></p>
+                        
+                        <a :href="'https://www.google.com/maps/search/?api=1&query=' + item.title" target="_blank"
+                           class="w-full flex items-center justify-center gap-2 bg-gray-50 hover:bg-gray-100 text-blue-600 font-medium py-2 rounded-lg transition-colors border border-gray-100">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                            </svg>
+                            導航去這裡
+                        </a>
+                    </div>
+                </template>
+            </div>
+        </div>
+
+        <div x-show="currentTab === 'info'" x-transition.opacity class="space-y-6">
+            <div class="bg-white rounded-xl p-5 card-shadow">
+                <h3 class="font-bold text-lg mb-4 border-b pb-2">🏨 住宿資訊</h3>
+                <div class="space-y-3 text-sm">
+                    <div class="p-3 bg-gray-50 rounded-lg">
+                        <p class="text-xs text-gray-400">Day 1 (12/10)</p>
+                        <p class="font-bold">宜蘭/礁溪 (待訂)</p>
+                    </div>
+                    <div class="p-3 bg-gray-50 rounded-lg">
+                        <p class="text-xs text-gray-400">Day 2 (12/11)</p>
+                        <p class="font-bold">花蓮市區 (待訂)</p>
+                    </div>
+                    <div class="p-3 bg-gray-50 rounded-lg">
+                        <p class="text-xs text-gray-400">Day 3 (12/12)</p>
+                        <p class="font-bold">花蓮市區 (待訂)</p>
+                    </div>
+                    <div class="p-3 bg-gray-50 rounded-lg">
+                        <p class="text-xs text-gray-400">Day 4 (12/13)</p>
+                        <p class="font-bold">台東池上/關山 (建議)</p>
+                        <p class="text-xs text-red-400 mt-1">*關鍵住宿，隔天回程才不累</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl p-5 card-shadow">
+                <h3 class="font-bold text-lg mb-4 border-b pb-2">🆘 緊急與準備</h3>
+                <ul class="list-disc pl-5 text-sm text-gray-600 space-y-2">
+                    <li><span class="font-bold text-black">必備證件：</span>身分證、健保卡、駕照。</li>
+                    <li><span class="font-bold text-black">兒童包：</span>防蚊液、暈車藥、薄外套(花東溫差)、玩水換洗衣物。</li>
+                    <li><span class="font-bold text-black">車輛：</span>行前檢查輪胎與五油三水。</li>
+                </ul>
+            </div>
+        </div>
+
+        <div x-show="currentTab === 'wallet'" x-transition.opacity>
+            <div class="bg-white rounded-xl p-5 card-shadow mb-4 text-center">
+                <p class="text-gray-500 text-sm">目前累積花費</p>
+                <h2 class="text-3xl font-bold text-gray-800 mt-1" x-text="'NT$ ' + totalExpense"></h2>
+            </div>
+
+            <div class="bg-white rounded-xl p-4 card-shadow mb-4">
+                <div class="flex gap-2 mb-2">
+                    <input type="text" x-model="newExpenseName" placeholder="項目 (如: 油錢)" class="flex-1 bg-gray-50 p-2 rounded border border-gray-200 text-sm">
+                    <input type="number" x-model="newExpenseAmount" placeholder="金額" class="w-24 bg-gray-50 p-2 rounded border border-gray-200 text-sm">
+                </div>
+                <button @click="addExpense" class="w-full bg-blue-600 text-white py-2 rounded-lg text-sm font-bold shadow-md active:scale-95 transition-transform">
+                    ＋ 新增一筆
+                </button>
+            </div>
+
+            <div class="bg-white rounded-xl overflow-hidden card-shadow">
+                <template x-for="(expense, index) in expenses" :key="index">
+                    <div class="flex justify-between items-center p-4 border-b last:border-0">
+                        <span class="text-gray-700" x-text="expense.name"></span>
+                        <div class="flex items-center gap-3">
+                            <span class="font-bold" x-text="'$' + expense.amount"></span>
+                            <button @click="removeExpense(index)" class="text-gray-400 hover:text-red-500">×</button>
+                        </div>
+                    </div>
+                </template>
+                <div x-show="expenses.length === 0" class="p-8 text-center text-gray-400 text-sm">
+                    還沒有記帳紀錄喔
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 pb-safe pt-2 px-6 flex justify-between items-center z-50 h-20">
+        <button @click="currentTab = 'schedule'" class="flex flex-col items-center gap-1 w-16" :class="currentTab === 'schedule' ? 'text-blue-600' : 'text-gray-400'">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+            </svg>
+            <span class="text-[10px] font-medium">行程</span>
+        </button>
+        <button @click="currentTab = 'info'" class="flex flex-col items-center gap-1 w-16" :class="currentTab === 'info' ? 'text-blue-600' : 'text-gray-400'">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+            </svg>
+            <span class="text-[10px] font-medium">住宿/資訊</span>
+        </button>
+        <button @click="currentTab = 'wallet'" class="flex flex-col items-center gap-1 w-16" :class="currentTab === 'wallet' ? 'text-blue-600' : 'text-gray-400'">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span class="text-[10px] font-medium">記帳</span>
+        </button>
+    </nav>
+
+    <script>
+        function travelApp() {
+            return {
+                currentTab: 'schedule',
+                currentDayIndex: 0,
+                newExpenseName: '',
+                newExpenseAmount: '',
+                expenses: JSON.parse(localStorage.getItem('travel_expenses') || '[]'),
+                
+                // 行程資料 (根據之前的對話生成的 JSON)
+                itinerary: [
+                    {
+                        date: '12/10 (三)',
+                        location: '台南 ➔ 宜蘭',
+                        weather: '多雲短雨 19°C',
+                        temp: '19°C',
+                        activities: [
+                            { time: '09:00', type: 'transport', title: '出發北上', desc: '檢查胎壓，走國3接國5，避開車潮。', tags: ['行車'] },
+                            { time: '12:00', type: 'food', title: '深坑老街 / 石碇服務區', desc: '午餐休息，深坑吃豆腐。', tags: ['午餐'] },
+                            { time: '14:30', type: 'play', title: '張美阿嬤農場', desc: '餵水豚、笑笑羊，親子必去熱點。', tags: ['親子', '門票'] },
+                            { time: '17:00', type: 'hotel', title: '礁溪溫泉', desc: '入住飯店，晚上去羅東夜市吃阿灶伯。', tags: ['必吃'] }
+                        ]
+                    },
+                    {
+                        date: '12/11 (四)',
+                        location: '宜蘭 ➔ 花蓮',
+                        weather: '陰天 21°C',
+                        temp: '21°C',
+                        activities: [
+                            { time: '10:00', type: 'transport', title: '蘇花改公路', desc: '安全好開，隧道多，請注意速限。', tags: ['注意'] },
+                            { time: '11:00', type: 'rest', title: '台泥 DAKA 園區', desc: '看水舞秀、星巴克休息。', tags: ['親子', '廁所'] },
+                            { time: '13:00', type: 'food', title: '佳興冰果室', desc: '必買整罐檸檬汁，吃什錦麵。', tags: ['必吃'] },
+                            { time: '14:30', type: 'play', title: '七星潭', desc: '疊石頭、看海、看飛機。', tags: ['放鬆'] }
+                        ]
+                    },
+                    {
+                        date: '12/12 (五)',
+                        location: '花蓮深度遊',
+                        weather: '晴時多雲 23°C',
+                        temp: '23°C',
+                        activities: [
+                            { time: '09:30', type: 'play', title: '立川漁場', desc: '摸蜆仔兼洗褲，備好換洗衣物。', tags: ['親子', '玩水'] },
+                            { time: '11:00', type: 'photo', title: '花蓮星巴克洄瀾門市', desc: '純白貨櫃屋拍照。', tags: ['拍照'] },
+                            { time: '14:00', type: 'play', title: '知卡宣親水公園 / 新天堂樂園', desc: '室內溜滑梯放電。', tags: ['親子'] },
+                            { time: '18:00', type: 'food', title: '東大門夜市', desc: '原住民一條街吃晚餐。', tags: ['晚餐'] }
+                        ]
+                    },
+                    {
+                        date: '12/13 (六)',
+                        location: '花蓮 ➔ 台東池上',
+                        weather: '晴天 24°C',
+                        temp: '24°C',
+                        activities: [
+                            { time: '11:00', type: 'play', title: '花蓮觀光糖廠', desc: '光復糖廠吃冰、餵魚。', tags: ['親子', '甜點'] },
+                            { time: '13:00', type: 'food', title: '大農大富 / 瑞穗', desc: '附近餐廳或瑞穗牛奶鍋。', tags: ['午餐'] },
+                            { time: '14:30', type: 'play', title: '大農大富平地森林', desc: '龍貓隧道騎腳踏車。', tags: ['單車'] },
+                            { time: '17:00', type: 'hotel', title: '池上 / 關山民宿', desc: '入住池上，離隔天行程近，早晨風景好。', tags: ['住宿'] }
+                        ]
+                    },
+                    {
+                        date: '12/14 (日)',
+                        location: '池上 ➔ 台南',
+                        weather: '晴天 25°C',
+                        temp: '25°C',
+                        activities: [
+                            { time: '09:00', type: 'play', title: '伯朗大道', desc: '租電動四輪車，金城武樹拍照。', tags: ['必去'] },
+                            { time: '12:00', type: 'food', title: '悟饕池上飯包文化故事館', desc: '火車車廂內吃便當。', tags: ['午餐'] },
+                            { time: '13:30', type: 'transport', title: '南迴公路回程', desc: '經大武之心南迴驛休息，看海。', tags: ['行車'] },
+                            { time: '17:30', type: 'home', title: '抵達台南', desc: '甜蜜的家。', tags: ['回家'] }
+                        ]
+                    }
+                ],
+
+                // 記帳邏輯
+                addExpense() {
+                    if (this.newExpenseName && this.newExpenseAmount) {
+                        this.expenses.push({ name: this.newExpenseName, amount: parseInt(this.newExpenseAmount) });
+                        this.newExpenseName = '';
+                        this.newExpenseAmount = '';
+                        this.saveExpenses();
+                    }
+                },
+                removeExpense(index) {
+                    this.expenses.splice(index, 1);
+                    this.saveExpenses();
+                },
+                saveExpenses() {
+                    localStorage.setItem('travel_expenses', JSON.stringify(this.expenses));
+                },
+                get totalExpense() {
+                    return this.expenses.reduce((sum, item) => sum + item.amount, 0);
+                },
+
+                // 卡片顏色輔助
+                getTypeColor(type) {
+                    const map = {
+                        'food': 'border-red-400',
+                        'play': 'border-green-400',
+                        'transport': 'border-blue-400',
+                        'hotel': 'border-purple-400',
+                        'home': 'border-gray-400'
+                    };
+                    return map[type] || 'border-gray-200';
+                }
+            }
+        }
+    </script>
+</body>
+</html>
